@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>我AI重庆 · 模板生成器</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#1a1a1a;font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding:20px;color:#ccc}
+.toolbar{max-width:1600px;margin:0 auto 30px;display:flex;align-items:center;gap:20px}
+.toolbar h1{color:#fff;font-size:20px}
+.toolbar .note{color:#888;font-size:12px}
+.grid{display:flex;flex-wrap:wrap;gap:30px;justify-content:center;max-width:1600px;margin:0 auto}
+.phone-wrapper{display:flex;flex-direction:column;align-items:center;gap:8px}
+.phone-wrapper .lbl{color:#888;font-size:11px;letter-spacing:2px}
+.phone{width:375px;height:667px;background:#000;border-radius:40px;overflow:hidden;position:relative;box-shadow:0 20px 60px rgba(0,0,0,0.6)}
+.screen{width:375px;height:667px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+@keyframes popIn{from{opacity:0;transform:scale(0.9) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+/* Douyin top bar */
+.dy-top{display:flex;align-items:center;padding:20px 12px 8px;gap:6px;position:absolute;top:0;left:0;right:0;z-index:10}
+.dy-status{display:flex;align-items:center;justify-content:space-between;padding:6px 16px 0;position:absolute;top:0;left:0;right:0;z-index:11;color:#fff;font-size:10px}
+.dy-avatar{width:34px;height:34px;border-radius:50%;background:#1e90ff;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:bold}
+.dy-name{color:#fff;font-size:13px;font-weight:600}
+.dy-follow{margin-left:auto;background:#ff0050;color:#fff;border:none;padding:4px 14px;border-radius:3px;font-size:11px;font-weight:600}
+.dy-right{position:absolute;right:10px;bottom:130px;z-index:10;display:flex;flex-direction:column;align-items:center;gap:16px}
+.dy-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.dy-icon svg{width:22px;height:22px;fill:#fff}
+.dy-count{color:#fff;font-size:11px;margin-top:-14px}
+.dy-bottom{position:absolute;left:12px;right:80px;bottom:55px;z-index:10}
+.dy-bottom .dy-desc{color:#fff;font-size:13px;font-weight:500;line-height:1.5;margin-bottom:4px}
+.dy-bottom .dy-music{color:#fff;font-size:11px;opacity:0.8;margin-bottom:4px}
+.dy-bottom .dy-tag{color:#b8d4ff;font-size:10px}
+.dy-tabs{position:absolute;bottom:0;left:0;right:0;height:42px;display:flex;align-items:center;justify-content:space-around;background:rgba(0,0,0,0.9);z-index:11;padding:0 10px}
+.dy-tabs span{color:#888;font-size:11px}
+.dy-tabs span.active{color:#fff}
+.dy-plus{width:36px;height:26px;background:#fff;border-radius:4px;display:flex;align-items:center;justify-content:center}
+.dy-plus span{color:#000!important;font-size:18px!important;font-weight:bold}
+.dy-progress{position:absolute;bottom:42px;left:4px;right:4px;height:2px;background:rgba(255,255,255,0.2);z-index:11}
+.dy-progress-bar{height:2px;background:#fff;width:35%}
+
+/* T1 大字报 */
+.t1 .bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(0.45)}.t1 .c{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%}.t1 .t{font-size:46px;font-weight:900;line-height:1.15;text-align:center;text-shadow:0 3px 15px rgba(0,0,0,0.6);animation:popIn .4s ease-out}.t1 .s{font-size:20px;font-weight:600;margin-top:14px;animation:popIn .4s ease-out .15s both}.t1 .pts{margin-top:22px;display:flex;flex-direction:column;gap:9px}.t1 .p{font-size:16px;font-weight:500;padding:8px 18px;background:rgba(0,0,0,0.45);border-radius:8px;border-left:3px solid #FFD700;animation:popIn .3s ease-out .3s both}
+
+/* T2 三张图 */
+.t2 .card{flex:1;margin:3px 0;position:relative;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center}.t2 .card::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,0.3)}.t2 .card .lbl{position:relative;z-index:1;font-size:24px;font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,0.7)}.t2 .card .tag{position:absolute;top:8px;left:10px;z-index:2;background:#ff0050;padding:4px 9px;border-radius:3px;font-size:10px;font-weight:600}
+
+/* T3 素材循环 */
+.t3 .bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(0.5)}.t3 .loop{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:12px}.t3 .txt{font-size:26px;font-weight:700;padding:12px 22px;background:rgba(0,0,0,0.55);border-radius:10px;animation:popIn .3s ease-out both}
+
+/* T4 时间线 */
+.t4{background:#12121c}.t4 .tl-t{color:#fff;font-size:20px;font-weight:800;text-align:center;margin:55px 0 20px}.t4 .tl{position:relative;padding-left:28px;flex:1}.t4 .tl::before{content:'';position:absolute;left:11px;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#667eea,#a78bfa);border-radius:2px}.t4 .node{position:relative;margin-bottom:18px;padding-left:14px}.t4 .node::before{content:'';position:absolute;left:-21px;top:5px;width:11px;height:11px;border-radius:50%;background:#667eea;border:2px solid #fff}.t4 .d{color:#667eea;font-size:11px;font-weight:700}.t4 .e{color:#ddd;font-size:14px;font-weight:500;margin-top:2px}
+
+/* T5 一问一答 */
+.t5 .bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(0.4)}.t5 .c{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%}.t5 .q{font-size:30px;font-weight:800;margin-bottom:22px;animation:popIn .4s ease-out;text-shadow:0 0 30px rgba(255,107,157,0.3)}.t5 .a{font-size:21px;font-weight:600;padding:14px 24px;background:rgba(255,255,255,0.1);border-radius:12px;animation:popIn .4s ease-out .25s both}.t5 .f{font-size:14px;opacity:0.7;margin-top:22px;animation:popIn .3s ease-out .5s both}
+
+/* T6 对比 */
+.t6 .vs-t{padding:32px 20px 12px;text-align:center;font-size:22px;font-weight:800}.t6 .vs-row{display:flex;flex:1;position:relative}.t6 .vs-side{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background-size:cover;background-position:center;position:relative}.t6 .vs-side::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,0.35)}.t6 .vs-y{position:absolute;top:10px;z-index:1;font-size:12px;opacity:0.8;font-weight:600}.t6 .vs-lbl{position:relative;z-index:1;font-size:15px;font-weight:700;text-align:center}.t6 .vs-div{width:3px;background:#ff0050;z-index:2;display:flex;align-items:center;justify-content:center}.t6 .vs-div span{background:#ff0050;padding:5px 9px;border-radius:4px;font-size:11px;font-weight:800;color:#fff}.t6 .vs-sum{padding:14px;text-align:center;font-size:16px;font-weight:600}
+
+/* T7 数字放大 */
+.t7 .bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(0.35)}.t7 .c{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%}.t7 .num{font-size:80px;font-weight:900;animation:popIn .5s ease-out}.t7 .cn{font-size:34px;font-weight:800;animation:popIn .4s ease-out .12s both}.t7 .exp{font-size:17px;opacity:0.85;margin-top:14px;animation:popIn .3s ease-out .3s both}.t7 .ana{font-size:20px;font-weight:700;margin-top:10px;animation:popIn .3s ease-out .5s both}
+
+/* T8 清单盘点 */
+.t8 .bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(0.35)}.t8 .c{position:relative;z-index:1;padding:50px 14px 20px}.t8 .hdr{font-size:20px;font-weight:800;text-align:center;margin-bottom:16px;padding:10px;background:linear-gradient(90deg,#ff0050,#ff6b00);border-radius:8px;color:#fff}.t8 .items{display:flex;flex-direction:column;gap:6px}.t8 .item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(0,0,0,0.55);border-radius:8px;border-left:3px solid #ff0050}.t8 .num{font-weight:900;min-width:26px;font-size:20px}.t8 .txt{font-size:13px;font-weight:500;color:#fff}
+</style>
+</head>
+<body>
+<div class="toolbar"><h1>我AI重庆 · 8大模板</h1><span class="note">改下方 CONFIG → 刷新页面 → 截图。所有图片来自重庆日报/上游新闻记者实拍</span></div>
+<div class="grid" id="grid"></div>
+
+<script>
+// ╔══════════════════════════════════════════════════════╗
+// ║        ★★★ 改这里的内容，刷新就行 ★★★              ║
+// ║  图片全部来自：重庆日报(cqrb.cn)摄影师实拍            ║
+// ║  朝天门/洪崖洞/千厮门大桥/观音桥 等真实地标          ║
+// ╚══════════════════════════════════════════════════════╝
+
+const C = {
+  a: { name: '我AI重庆', avatar: 'AI' },
+
+  // ═══ T1: 大字报 ═══
+  t1: {
+    bg: 'https://m.cqrb.cn/paper/cqrb/pic/202402/10/fb721053-4f58-4550-b989-f7d27a52d1f6.jpg.2',
+    t: '公积金\n重大调整', tc: '#FFD700',
+    s: '7月1日起执行', sc: '#fff',
+    pts: ['首付比例下调至15%','可提取支付房租','异地缴存可贷款'], pc: '#fff',
+    cta:'转发给你身边需要的人', likes:'2.3w', cmt:'1568',
+  },
+  // ═══ T2: 三张图 ═══
+  t2: {
+    cards: [
+      { img:'https://m.cqrb.cn/paper/cqrb/pic/202402/10/0bc029a2-da29-4057-9e6c-35a61132bc2a.jpg.2', tag:'NEW', lbl:'重庆又上榜了', lc:'#fff' },
+      { img:'https://m.cqrb.cn/paper/cqrb/pic/202402/10/4da78bcb-7506-484a-bfb0-9b88e823a738.jpg.2', tag:'上榜理由', lbl:'游客满意度 TOP3', lc:'#fff' },
+      { img:'https://m.cqrb.cn/paper/cqrb/pic/202402/10/e219a461-aeee-4da4-8b10-8bd3b3c978c0.jpg.2', tag:'全国排名', lbl:'仅次于成都，排第 2', lc:'#fff' },
+    ], likes:'1.8w', cmt:'892',
+  },
+  // ═══ T3: 素材循环 ═══
+  t3: {
+    bg:'https://image.cqrb.cn/2025-09-10/1757511539501_o4c6ijj4cw.jpeg',
+    txts:['观音桥商圈','人流量突破历史峰值','单月突破100万人次','创近三年最高纪录'],
+    likes:'9678', cmt:'423',
+  },
+  // ═══ T4: 时间线 ═══
+  t4: {
+    tl:'朝天门大桥通车事件梳理',
+    events:[
+      {d:'6月10日',e:'首次通车测试启动'},{d:'6月11日',e:'市民代表受邀体验'},
+      {d:'6月12日',e:'市政府召开新闻发布会'},{d:'6月13日',e:'正式通车，首日车流破万'},
+      {d:'6月14日',e:'配套公交线路同步开通'},
+    ], likes:'5432', cmt:'321',
+  },
+  // ═══ T5: 一问一答 ═══
+  t5: {
+    bg:'https://m.cqrb.cn/paper/cqrb/pic/202402/10/99b2fd05-bbf8-4bce-bd87-8f1ce6f4edc2.jpg.2',
+    q:'为什么重庆叫"山城"？', qc:'#ff6b9d',
+    a:'因为全市70%的面积都是山地', ac:'#fff',
+    f:'那你知道重庆有多少座桥吗？\n评论区说出你的答案', fc:'#aaa',
+    likes:'1.2w', cmt:'2034',
+  },
+  // ═══ T6: 对比 ═══
+  t6: {
+    title:'朝天门 · 20年变迁', tc:'#fff',
+    left:{ img:'https://m.cqrb.cn/paper/cqrb/pic/202402/10/f74d777e-33fe-42e3-8cfe-0e6edbb4ca68.jpg.2', y:'2000年', l:'老码头 · 朝天门广场' },
+    right:{ img:'https://m.cqrb.cn/paper/cqrb/pic/202402/10/095a3372-dac6-4e38-bfb6-c1d6a6773029.jpg.2', y:'2024年', l:'来福士 · 朝天扬帆' },
+    sum:'20年，从码头到城市地标', sc:'#fff', likes:'3.1w', cmt:'2678',
+  },
+  // ═══ T7: 数字放大 ═══
+  t7: {
+    bg:'https://image.cqrb.cn/2025-09-10/1757511539814_mpyw43m8u0.jpeg',
+    num:'3000万', nc:'#ff2d55', cn:'三千万',
+    exp:'重庆常住人口突破3000万', ec:'#ddd',
+    ana:'相当于 2.5个成都 挤在一座城里', ac:'#ffd60a',
+    cta:'你家住在哪个区？评论区聊聊', likes:'4.5w', cmt:'3891',
+  },
+  // ═══ T8: 清单盘点 ═══
+  t8: {
+    bg:'https://m.cqrb.cn/paper/cqrb/pic/202402/10/0bc029a2-da29-4057-9e6c-35a61132bc2a.jpg.2',
+    hdr:'本周重庆 5 件事',
+    items:[
+      {n:'01',nc:'#ff0050',t:'观音桥新商圈正式开业'},
+      {n:'02',nc:'#ff6b00',t:'医保报销比例上调至75%'},
+      {n:'03',nc:'#ff9500',t:'连续三天高温橙色预警'},
+      {n:'04',nc:'#ffcc00',t:'郭家沱长江大桥正式通车'},
+      {n:'05',nc:'#ffd60a',t:'周杰伦重庆演唱会官宣'},
+    ], cta:'你最关注哪条？评论区说', likes:'2.8w', cmt:'3215',
+  },
+};
+
+// ── 渲染引擎 ──
+function heart(){return'<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'}
+function cmtSvg(){return'<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z"/></svg>'}
+function shrSvg(){return'<svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>'}
+function topbar(n,av){return'<div class="dy-top"><div class="dy-avatar">'+av+'</div><span class="dy-name">@'+n+'</span><button class="dy-follow">关注</button></div>'}
+function right(l,c){return'<div class="dy-right"><div class="dy-icon">'+heart()+'</div><div class="dy-count">'+l+'</div><div class="dy-icon">'+cmtSvg()+'</div><div class="dy-count">'+c+'</div><div class="dy-icon">'+shrSvg()+'</div><div class="dy-count">分享</div></div>'}
+function bottom(desc,music,tag){var s='<div class="dy-bottom">';if(desc)s+='<div class="dy-desc">'+desc+'</div>';if(music)s+='<div class="dy-music">♪ '+music+'</div>';if(tag)s+='<div class="dy-tag">'+tag+'</div>';s+='</div>';return s}
+function tabs(){return'<div class="dy-tabs"><span class="active">首页</span><span>朋友</span><div class="dy-plus"><span>+</span></div><span>消息</span><span>我</span></div>'}
+function prog(){return'<div class="dy-progress"><div class="dy-progress-bar"></div></div>'}
+function dyUI(name,av,d,c,t){return topbar(name,av)+right(d.likes,d.cmt)+bottom(d.desc||'',d.music||'',d.tag||'# 重庆资讯  # 我AI重庆')+tabs()+prog()+t}
+function phone(html,label){return'<div class="phone-wrapper"><div class="lbl">'+label+'</div><div class="phone"><div class="screen">'+html+'</div></div></div>'}
+
+var A=C.a, G=document.getElementById('grid'), out='';
+
+// T1 大字报
+var t=C.t1;
+out+=phone(dyUI(A.name,A.avatar,t)+'<div class="t1"><div class="bg" style="background-image:url('+t.bg+')"></div><div class="c"><div class="t" style="color:'+t.tc+'">'+t.t.replace(/\n/g,'<br>')+'</div><div class="s" style="color:'+t.sc+'">'+t.s+'</div><div class="pts">'+t.pts.map(function(p){return'<div class="p" style="color:'+t.pc+';border-left-color:'+t.tc+'">'+p+'</div>'}).join('')+'</div></div></div>','模板1：大字报 · 10min');
+
+// T2 三张图
+var t=C.t2, s='';
+t.cards.forEach(function(c){s+='<div class="card" style="background-image:url('+c.img+')"><span class="tag">'+c.tag+'</span><span class="lbl" style="color:'+c.lc+'">'+c.lbl+'</span></div>'});
+out+=phone('<div class="screen">'+dyUI(A.name,A.avatar,t,{desc:'重庆又上榜了！游客满意度全国前列',music:'@我AI重庆 · 原创'})+'<div class="t2" style="display:flex;flex-direction:column;height:667px;padding:55px 0 42px">'+s+'</div></div>','模板2：三张图 · 15min');
+
+// T3 素材循环
+var t=C.t3, s='';
+t.txts.forEach(function(tx,i){s+='<div class="txt" style="animation-delay:'+(i*0.2)+'s">'+tx+'</div>'});
+out+=phone(dyUI(A.name,A.avatar,t,{desc:'观音桥商圈人气爆棚',music:'@我AI重庆 · 原创'})+'<div class="t3"><div class="bg" style="background-image:url('+t.bg+')"></div><div class="loop">'+s+'</div></div>','模板3：素材循环 · 5min');
+
+// T4 时间线
+var t=C.t4, s='<div class="tl-t">'+t.tl+'</div><div class="tl">';
+t.events.forEach(function(e){s+='<div class="node"><div class="d">'+e.d+'</div><div class="e">'+e.e+'</div></div>'});
+s+='</div>';
+out+=phone('<div class="screen t4">'+dyUI(A.name,A.avatar,t,{desc:'持续关注事件进展',music:'@我AI重庆'})+s+'</div>','模板4：时间线 · 20min');
+
+// T5 一问一答
+var t=C.t5;
+out+=phone(dyUI(A.name,A.avatar,t,{desc:'城市冷知识系列',music:'@我AI重庆'})+'<div class="t5"><div class="bg" style="background-image:url('+t.bg+')"></div><div class="c"><div class="q" style="color:'+t.qc+'">'+t.q+'</div><div class="a" style="color:'+t.ac+'">'+t.a+'</div><div class="f" style="color:'+t.fc+'">'+t.f.replace(/\n/g,'<br>')+'</div></div></div>','模板5：一问一答 · 20min');
+
+// T6 对比
+var t=C.t6;
+out+=phone(dyUI(A.name,A.avatar,t,{desc:'朝天门20年今昔对比',music:'@我AI重庆'})+'<div class="t6"><div class="vs-t" style="color:'+t.tc+'">'+t.title+'</div><div class="vs-row"><div class="vs-side" style="background-image:url('+t.left.img+')"><span class="vs-y">'+t.left.y+'</span><span class="vs-lbl">'+t.left.l+'</span></div><div class="vs-div"><span>VS</span></div><div class="vs-side" style="background-image:url('+t.right.img+')"><span class="vs-y">'+t.right.y+'</span><span class="vs-lbl">'+t.right.l+'</span></div></div><div class="vs-sum" style="color:'+t.sc+'">'+t.sum+'</div><div style="text-align:center;color:#aaa;font-size:12px;margin-bottom:50px">← 左滑看今昔对比 →</div></div>','模板6：对比 · 15min');
+
+// T7 数字放大
+var t=C.t7;
+out+=phone(dyUI(A.name,A.avatar,t,{desc:t.cta,music:'@我AI重庆'})+'<div class="t7"><div class="bg" style="background-image:url('+t.bg+')"></div><div class="c"><div class="num" style="color:'+t.nc+'">'+t.num+'</div><div class="cn">'+t.cn+'</div><div class="exp" style="color:'+t.ec+'">'+t.exp+'</div><div class="ana" style="color:'+t.ac+'">'+t.ana+'</div></div></div>','模板7：数字放大 · 15min');
+
+// T8 清单盘点
+var t=C.t8, s='<div class="hdr">'+t.hdr+'</div><div class="items">';
+t.items.forEach(function(i){s+='<div class="item"><span class="num" style="color:'+i.nc+'">'+i.n+'</span><span class="txt">'+i.t+'</span></div>'});
+s+='</div><div style="text-align:center;color:#aaa;font-size:12px;margin-top:10px">'+t.cta+'</div>';
+out+=phone('<div class="screen">'+dyUI(A.name,A.avatar,t,{desc:'本周大事汇总',music:'@我AI重庆'})+'<div class="t8"><div class="bg" style="background-image:url('+t.bg+')"></div><div class="c">'+s+'</div></div></div>','模板8：清单盘点 · 30min ★');
+
+G.innerHTML=out;
+</script>
+</body>
+</html>
